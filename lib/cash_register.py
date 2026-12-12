@@ -1,6 +1,6 @@
 class CashRegister:
     def __init__(self, discount=0):
-        # Initialize register attributes and validate discount via property setter
+        # Initialize register totals, collections, and validated discount
         self.total = 0
         self.items = []
         self.previous_transactions = []
@@ -13,7 +13,7 @@ class CashRegister:
 
     @discount.setter
     def discount(self, value):
-        # Exclude bool because bool is a subclass of int in Python
+        # Reject bool because bool is a subclass of int in Python
         if (
             isinstance(value, int)
             and not isinstance(value, bool)
@@ -23,10 +23,10 @@ class CashRegister:
         else:
             print("Not valid discount")
 
-    def add_item(self, item, price, quantity):
+    def add_item(self, item, price, quantity=1):
         line_total = price * quantity
         self.total += line_total
-        self.items.append(item)
+        self.items.extend([item] * quantity)
         self.previous_transactions.append(
             {
                 "item": item,
@@ -37,17 +37,18 @@ class CashRegister:
         )
 
     def apply_discount(self):
-        if not self.previous_transactions:
+        if not self.previous_transactions or self.discount == 0:
             print("There is no discount to apply.")
             return
 
         # Apply percentage discount to current total
         self.total = self.total * ((100 - self.discount) / 100)
 
-        # Remove the last entry from previous_transactions and items as specified
+        # Remove the last transaction entry and its matching item entries
         last_tx = self.previous_transactions.pop()
-        if last_tx["item"] in self.items:
-            self.items.remove(last_tx["item"])
+        for _ in range(last_tx["quantity"]):
+            if last_tx["item"] in self.items:
+                self.items.remove(last_tx["item"])
 
     def void_last_transaction(self):
         if not self.previous_transactions:
@@ -60,5 +61,6 @@ class CashRegister:
         )
         self.total -= line_total
 
-        if last_tx["item"] in self.items:
-            self.items.remove(last_tx["item"])
+        for _ in range(last_tx["quantity"]):
+            if last_tx["item"] in self.items:
+                self.items.remove(last_tx["item"])
